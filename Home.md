@@ -8,16 +8,21 @@
 | DXT5 | 
 | R8G8B8A8 |
 
+
+
 # Audio Format
 
 | PC | WII |
 | -- | --- |
 | PCM |  |
 
+
+
+
+
 # 3D Model
+
 ## PC
-
-
 
 ### How the 3D mesh is reconstructed
 
@@ -72,7 +77,7 @@ The V coordinate is flipped during export:
 exportedV = 1.0 - sourceV
 ```
 
-## Index buffer layout
+### Index buffer layout
 
 The index buffer is read as an array of 16-bit little-endian integers:
 
@@ -91,7 +96,7 @@ index3, index4, index5 = triangle
 ...
 ```
 
-## Mesh blocks
+### Mesh blocks
 
 A model can have multiple geometry blocks. Each block has its own vertex buffer and index buffer.
 
@@ -113,7 +118,7 @@ globalIndex = localIndex + globalVertexCounter
 
 `globalVertexCounter` is increased after each block by the number of vertices in that block.
 
-## Submesh detection
+### Submesh detection
 
 Submeshes are detected from the index buffer.
 
@@ -150,7 +155,7 @@ for each index in indexBuffer:
 
 This means submeshes are not currently read from a separate material table. They are inferred from index buffer resets.
 
-## Local vertex ranges inside submeshes
+### Local vertex ranges inside submeshes
 
 Each submesh appears to restart its indices from zero or from a small local range.
 
@@ -182,7 +187,7 @@ localBlockOffset = 121
 
 This suggests that the vertex buffer stores submesh vertex ranges sequentially, while each submesh index list is local to its own range.
 
-## Triangle construction
+### Triangle construction
 
 For each submesh batch, triangles are created by reading indices in groups of three:
 
@@ -199,11 +204,11 @@ if a, b, c are valid:
   add triangle(a, b, c)
 ```
 
-## Export grouping
+### Export grouping
 
 The same geometry can be exported in two ways.
 
-### Normal block export
+#### Normal block export
 
 All submeshes inside one block are grouped together:
 
@@ -213,7 +218,7 @@ Block_1
 Block_2
 ```
 
-### Submesh export
+#### Submesh export
 
 Each detected submesh is exported separately:
 
@@ -223,11 +228,17 @@ Block_0_Part_1
 Block_0_Part_2
 ```
 
-## Important note
+### Important note
 
 The current submesh detection is heuristic.
 
 It assumes that `0, 1` inside the index buffer means “new submesh starts here”, and that every submesh has its own local vertex index range. This works for the currently tested models, but the real format may also contain a table that describes submesh offsets, materials, or draw calls.
+
+
+
+
+
+
 
 # Render Sprites
 
