@@ -1,13 +1,59 @@
 
-# Texture Format
+# Texture 
 
-| PC | WII |
-| -- | --- |
-| DXT1 | CMPR |
-| DXT3 | BGRA8888 |
-| DXT5 | 
-| R8G8B8A8 |
+- Texture information is contained in the Texture Header.
 
+- The first two bytes correspond to the texture format.
+
+### Texture Format
+| Two First Bytes | Texture Format |
+| --------------- | --------------:|
+| 0xA1 0xBC | CMPR - Wii |
+| 0xE9 0x78 | Unknown - Wii |
+| 0xD3 0x3A | DXT5 - PC |
+| 0xF9 0x3D | DXT1 - PC |
+| 0x9F 0x5B | R8G8B8A8 - PC |
+
+### Width/Height
+ - Two bytes 
+
+| Game | Width Adress| HeightAdress  | Endian | Example bytes | Out |
+| ----- | ----- | ----- | ------ | -------- | ------:|
+| PC | 0x0C | 0x0E | Little Endian | 0x00 0x02 | 512 |
+| Wii | 0x0C | 0x0E | Big Endian | 0x02 0x00 | 512 |
+
+## Scooby Doo Games
+
+### Texture Format
+
+PC
+| Adress 0x34:0x40 | Texture Format |
+| --------------- | --------------:|
+| DXT5 | DXT5 - PC |
+| DXT1 | DXT1 - PC |
+| 0x15 | R8G8B8A8 - PC |
+
+Wii
+| Adress 0x5:0x9 | Texture Format |
+| --------------- | --------------:|
+| 0x01 0x00 0x00 0x24 | CMPR - Wii |
+| 0x01 0x00 0x00 0x28 | CMPR - Wii |
+| 0x01 0x00 0x00 0x20 | CMPR - Wii |
+| 0x01 0x00 0x00 0x2C | CMPR - Wii |
+| 0x01 0x00 0x00 0x30 | CMPR - Wii |
+
+
+### Width/Height
+ - Two bytes 
+
+| Game | Width Adress | Height Adress | Endian | Example bytes | Out | Format |
+| ----- | ----- | ----- | ------ | -------- | -------- | ------:|
+| PC | 0x30 | 0x32 | Little Endian | 0x00 0x02 | 512 | All |
+| Wii | 0x58 | 0x5A | Big Endian | 0x00 0x02 | 512 | 0x01 0x00 0x00 0x24 |
+| Wii | 0x5C | 0x5E | Big Endian | 0x00 0x02 | 512 | 0x01 0x00 0x00 0x28 |
+| Wii | 0x54 | 0x56 | Big Endian | 0x00 0x02 | 512 | 0x01 0x00 0x00 0x20 |
+| Wii | 0x60 | 0x62 | Big Endian | 0x00 0x02 | 512 | 0x01 0x00 0x00 0x2C |
+| Wii | 0x64 | 0x66 | Big Endian | 0x00 0x02 | 512 | 0x01 0x00 0x00 0x30 |
 
 
 # Audio Format
