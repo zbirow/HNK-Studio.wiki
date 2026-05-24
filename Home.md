@@ -280,8 +280,166 @@ The current submesh detection is heuristic.
 
 It assumes that `0, 1` inside the index buffer means “new submesh starts here”, and that every submesh has its own local vertex index range. This works for the currently tested models, but the real format may also contain a table that describes submesh offsets, materials, or draw calls.
 
+## WII
 
 
+### How the Wii 3D mesh is reconstructed
+
+Wii models are reconstructed from two main data streams:
+
+- a geometry data buffer
+- a GX-style display list buffer
+
+Unlike the PC model format, Wii models do not use a simple linear triangle index buffer.  
+The mesh is built from GameCube/Wii GX primitive commands.
+
+### Geometry data layout
+
+The geometry data buffer contains several attribute ranges.
+
+Position data is stored as 16-byte entries:
+
+```txt
+0x00  float32 BE  X
+0x04  float32 BE  Y
+0x08  float32 BE  Z
+0x0C  unused / packed data
+```
+
+The position ranges are separated by padding or non-position data.
+
+Empty position entries such as:
+
+```txt
+00 00 00 00 00 00 00 00 00 00 00 00 ...
+```
+
+are not treated as real vertices.
+
+Invalid padding entries such as:
+
+```txt
+FF FF FF FF ...
+```
+
+are also skipped.
+
+### UV data layout
+
+UV data is stored separately from positions.
+
+UV coordinates are stored as 4-byte pairs:
+
+```txt
+0x00  uint16 BE  U
+0x02  uint16 BE  V
+```
+
+The values are normalized by dividing by `1024`:
+
+```txt
+u = rawU / 1024
+v = rawV / 1024
+```
+
+For OBJ export, V is flipped:
+
+```txt
+exportedV = 1.0 - v
+```
+
+Important detail: UV tables are not always aligned to 16-byte entries.  
+A UV table can begin in the middle of a 16-byte block, after one or more `FF FF` pairs.  
+Because of that, UV tables must be scanned as 4-byte pairs, not as full 16-byte entries.
+
+Example:
+
+```txt
+FF FF FF FF FF FF FF FF 00 29 00 3F 00 04 00 14
+```
+
+The first two pairs are invalid, but the last two pairs are valid UVs.
+
+### Display list layout
+
+The index/display-list buffer contains GX primitive commands.
+
+Each command starts with:
+
+```txt
+uint8   primitive opcode
+uint16  vertex count, big-endian
+```
+
+After that, each vertex reference contains attribute indices.
+
+The decoder supports two reference formats:
+
+```txt
+u16 format:
+  uint16 positionIndex
+  uint16 normalIndex
+  uint16 colorIndex
+  uint16 texCoordIndex
+
+u8 format:
+  uint8 positionIndex
+  uint8 normalIndex
+  uint8 colorIndex
+  uint8 texCoordIndex
+```
+
+The decoder tests both formats per display-list segment and keeps the one that parses correctly.
+
+## Supported GX primitive types
+
+The current decoder supports:
+
+```txt
+0x90  Triangles
+0x98  Triangle Strip
+0xA0  Triangle Fan
+0x80  Quads
+```
+
+Triangle strips are rebuilt with alternating winding order.
+
+### Submesh detection
+
+The display-list buffer is split into segments by zero padding.
+
+Each segment is treated as one submesh:
+
+```txt
+Segment 0 = Submesh 0
+Segment 1 = Submesh 1
+Segment 2 = Submesh 2
+...
+```
+
+Each segment uses local position indices starting from zero.
+
+For every segment, the decoder:
+
+1. finds the next valid position range
+2. finds the UV table after that position range
+3. rebuilds faces from GX primitive commands
+
+### Position and UV indexing
+
+GX references position and UV independently:
+
+```txt
+positionIndex != texCoordIndex
+```
+
+OBJ files normally use matching vertex and UV indices, so the exporter creates one output vertex for every unique pair:
+
+```txt
+(positionIndex, texCoordIndex)
+```
+
+This preserves UV seams correctly.
 
 
 
