@@ -391,7 +391,7 @@ u8 format:
 
 The decoder tests both formats per display-list segment and keeps the one that parses correctly.
 
-## Supported GX primitive types
+### Supported GX primitive types
 
 The current decoder supports:
 
